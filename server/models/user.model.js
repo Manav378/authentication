@@ -34,8 +34,15 @@ const userSchema = new mongoose.Schema({
     resetoptExpireAt:{
         type:Number,
         default:0
-    }
-})
+    },
+
+    devices:[
+        {
+            type:mongoose.Schema.Types.ObjectId,
+            ref:"devices"
+        }
+    ]
+},{timestamps:true})
 
 const UserModel = mongoose.models.user|| mongoose.model("user" , userSchema);
 

@@ -21,13 +21,12 @@ export const register = async (req, res) => {
     await user.save();
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
-
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV == "production" ? "none" : "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+  res.cookie("token", token, {
+  httpOnly: true,
+  secure: true,          // REQUIRED for sameSite: none
+  sameSite: "none",      // ✅ MUST
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+});
 
     await transporter.sendMail({
       from: `"DanceScript Team" <${process.env.SENDER_EMAIL}>`,
@@ -56,12 +55,12 @@ export const login = async (req, res) => {
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV == "production" ? "none" : "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+  res.cookie("token", token, {
+  httpOnly: true,
+  secure: false,          // REQUIRED for sameSite: none
+  sameSite: "lax",      // ✅ MUST
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+});
 
     return res.json({ success: true });
   } catch (error) {
@@ -74,8 +73,8 @@ export const logout = async (req, res) => {
   try {
     res.clearCookie("token", {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV == "production" ? "none" : "strict",
+      secure: false,
+      sameSite: "lax",
     });
     return res.json({ success: true, message: "Logout successful" });
   } catch (error) {
